@@ -732,7 +732,7 @@ html{scroll-behavior:auto;}
 <a href="#main-content" class="skip-link">Pāriet uz saturu</a>
 
 <nav>
-<a href="#main-content" class="logo" aria-label="AiBoost Pro">
+<a href="/" class="logo" aria-label="AiBoost Pro sākumlapa">
 <svg class="logo-badge" width="54" height="54" viewBox="0 0 200 200" aria-hidden="true">
 <defs>
 <radialGradient id="lgbg" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#14302a"/><stop offset="0.55" stop-color="#0d1513"/><stop offset="1" stop-color="#070909"/></radialGradient>
@@ -832,9 +832,9 @@ html{scroll-behavior:auto;}
 <div class="sb-blk sb-nav"><div class="sb-logo"></div><div class="sb-links"><i></i><i></i><i></i></div></div>
 <div class="sb-row">
 <div class="sb-blk sb-hero"><div class="sb-h1"></div><div class="sb-p"></div><span class="sb-cta">Pieteikties</span></div>
-<div class="sb-blk sb-img"><img src="https://images.unsplash.com/photo-1752650735119-8929e5f7d1ec?w=180&q=60&auto=format&fit=crop" alt="" onerror="this.remove()" loading="lazy" decoding="async" width="180" height="120"></div>
+<div class="sb-blk sb-img"><img src="https://images.unsplash.com/photo-1752650735119-8929e5f7d1ec?w=180&q=60&auto=format&fit=crop" alt="Ilustratīvs attēls" onerror="this.remove()" loading="lazy" decoding="async" width="180" height="120"></div>
 </div>
-<div class="sb-cards"><div class="sb-blk sb-card"><img src="https://images.unsplash.com/photo-1648542036561-e1d66a5ae2b1?w=160&q=60&auto=format&fit=crop" alt="" onerror="this.remove()" loading="lazy" decoding="async" width="120" height="58"><b>Fitnesa studija</b></div><div class="sb-blk sb-card"><img src="https://images.unsplash.com/photo-1780404850213-0f72ef537c3a?w=160&q=60&auto=format&fit=crop" alt="" onerror="this.remove()" loading="lazy" decoding="async" width="120" height="58"><b>Sporta klubs</b></div><div class="sb-blk sb-card"><img src="https://images.unsplash.com/photo-1595218841793-d38b949402d2?w=160&q=60&auto=format&fit=crop" alt="" onerror="this.remove()" loading="lazy" decoding="async" width="120" height="58"><b>Frizētava</b></div></div>
+<div class="sb-cards"><div class="sb-blk sb-card"><img src="https://images.unsplash.com/photo-1648542036561-e1d66a5ae2b1?w=160&q=60&auto=format&fit=crop" alt="Ilustratīvs attēls" onerror="this.remove()" loading="lazy" decoding="async" width="120" height="58"><b>Fitnesa studija</b></div><div class="sb-blk sb-card"><img src="https://images.unsplash.com/photo-1780404850213-0f72ef537c3a?w=160&q=60&auto=format&fit=crop" alt="Ilustratīvs attēls" onerror="this.remove()" loading="lazy" decoding="async" width="120" height="58"><b>Sporta klubs</b></div><div class="sb-blk sb-card"><img src="https://images.unsplash.com/photo-1595218841793-d38b949402d2?w=160&q=60&auto=format&fit=crop" alt="Ilustratīvs attēls" onerror="this.remove()" loading="lazy" decoding="async" width="120" height="58"><b>Frizētava</b></div></div>
 <div style="height:34px"></div>
 <div class="sb-chatdot"></div>
 <svg class="sb-cursor" viewBox="0 0 24 24"><path d="M4 2l16 9-7 2-3 7z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg>
@@ -1797,7 +1797,7 @@ Array.prototype.forEach.call(document.querySelectorAll(".lang-btn"), function(bt
   function finalState(){ blocks.forEach(function(b){ b.classList.remove("wire"); b.classList.add("on"); }); h1.textContent = H1; dot.classList.add("on"); setProg(100); code.textContent = CODE[CODE.length - 1] || ""; if (cursor) cursor.style.display = "none"; }
   function reset(){
     blocks.forEach(function(b){ b.classList.remove("on", "flash"); b.classList.add("wire"); });
-    h1.textContent = ""; dot.classList.remove("on"); setProg(0); code.textContent = "npm create site";
+    h1.textContent = ""; dot.classList.remove("on"); setProg(0); code.textContent = "";
   }
   function run(){
     running = true; reset();
