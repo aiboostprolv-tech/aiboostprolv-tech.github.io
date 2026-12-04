@@ -505,6 +505,7 @@ body>nav{z-index:200;}
 
 .about-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:3.5rem;align-items:center;}
 .about-visual{background:var(--gray);border-radius:18px;padding:2.5rem;border:1px solid rgba(255,255,255,0.06);text-align:center;}
+.avatar-photo{width:150px;height:150px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 1.2rem;border:2px solid rgba(0,229,160,0.35);}
 .avatar-circle{width:88px;height:88px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:50%;margin:0 auto 1.2rem;display:flex;align-items:center;justify-content:center;font-family:"Syne",sans-serif;font-size:2rem;font-weight:800;color:var(--black);}
 .about-name{font-family:"Syne",sans-serif;font-size:1.15rem;font-weight:700;margin-bottom:0.3rem;}
 .about-role{color:var(--accent);font-size:0.78rem;margin-bottom:1.2rem;}
@@ -1037,7 +1038,7 @@ html{scroll-behavior:auto;}
 <h2>Человек за AiBoost Pro</h2>
 <div class="about-grid fade-up">
 <div class="about-visual">
-<div class="avatar-circle">K</div>
+<picture><source srcset="../images/kristine-800.webp" type="image/webp"><img class="avatar-photo" src="../images/kristine-800.jpg" alt="Kristīne Vasiļjeva, AiBoost Pro" width="800" height="800" loading="lazy" decoding="async"></picture>
 <div class="about-name">Кристине Васильева</div>
 <div class="about-role">Специалист по AI и цифровому маркетингу</div>
 <div class="skills-tags">
