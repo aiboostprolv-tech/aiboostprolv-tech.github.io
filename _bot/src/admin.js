@@ -1,6 +1,6 @@
 // Privātā sarunu lapa: /admin (aizsargāta ar paroli ADMIN_PASSWORD).
 import { CHANNEL_LABEL, linkTelegram, telegramChatId } from "./log.js";
-import { readDemo, previewDemo, approveDemo } from "./demo.js";
+import { readDemo, previewDemo, approveDemo, generateQueuedDemo } from "./demo.js";
 import { readAudit, serveReport, approveAudit, rerunAudit, sendAudit, contactKind, messageFor, fmtScore, SERVICES } from "./audit.js";
 
 const LIST_LIMIT = 200;
@@ -52,6 +52,8 @@ export async function handleAdmin(request, env) {
   const dm = url.pathname.match(/^\/admin\/demo\/([a-z0-9]{6,32})\/(preview|approve)$/i);
   if (dm && dm[2] === "preview" && request.method === "GET") return await previewDemo(store, dm[1]);
   if (dm && dm[2] === "approve" && request.method === "POST") return await approveDemo(store, env, dm[1], url.origin);
+  const dg = url.pathname.match(/^\/admin\/demo\/([a-z0-9]{6,32})\/generate$/i);
+  if (dg && request.method === "POST") return await generateQueuedDemo(store, env, dg[1], url.origin);
 
   const am = url.pathname.match(/^\/admin\/audit\/([a-z0-9]{6,32})\/(preview|approve|rerun|send)$/i);
   if (am && am[2] === "preview" && request.method === "GET") return await serveReport(store, am[1], { admin: true });
@@ -121,6 +123,8 @@ async function listPage(env, store, tgMsg) {
 function demoBlock(d, sid, origin) {
   if (!d) return "";
   const pub = `${origin}/demo/${sid}`;
+  if (d.status === "queued") return `<div class="demo-box"><b>Demo gaida jūsu sākumu.</b> Automātiski nekas netiek ģenerēts. Pārbaudi pieteikumu un tad nospied pogu.
+    <form method="POST" action="/admin/demo/${esc(sid)}/generate"><button class="btn primary" type="submit">Ģenerēt demo melnrakstu</button></form></div>`;
   if (d.status === "generating") return `<div class="demo-box"><b>Demo tiek sagatavots…</b> Pārlādē lapu pēc dažām minūtēm.</div>`;
   if (d.status === "error") return `<div class="demo-box warn"><b>Demo neizdevās sagatavot.</b> ${esc(d.error || "")}</div>`;
   if (d.status === "draft") return `<div class="demo-box"><b>Demo melnraksts gatavs.</b> Pārskati to divreiz: saturu un izskatu.

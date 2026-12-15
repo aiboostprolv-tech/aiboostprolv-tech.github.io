@@ -2,14 +2,19 @@
 // blakus čatbota sarunām un nosūta paziņojumu Telegram. Formspree e-pasts paliek kā dublējums.
 
 import { notifyTelegram } from "./log.js";
-import { startDemo } from "./demo.js";
+import { demoKey } from "./demo.js";
 import { enqueueAudit } from "./audit.js";
 
 const SITE_ORIGINS = ["https://aiboostpro.lv", "https://www.aiboostpro.lv"];
 const LEAD_TTL = 365 * 24 * 3600;   // pieteikumi glabājas gadu
 const RATE_LIMIT = 10;              // pieteikumi no vienas IP 10 minūtēs
+const DUP_TTL = 24 * 3600;          // tas pats kontakts 24 stundās tiek apstrādāts tikai vienreiz
 const MAX_FIELD = 2000;
 const TYPES = { contact: "Kontakts", audit: "Bezmaksas audits", demo: "Bezmaksas demo" };
+
+// Zināmi krāpšanas/spama paraugi (2026-12): izdomāti domēni un "balvas" teksti.
+const SPAM_DOMAINS = ["exampletest.com"];
+const SPAM_PHRASES = [/exclusive alert/i, /special prize/i, /top priority/i, /unlocks a new way to earn/i];
 
 const cors = (origin, env) => {
   const allowed = (env.SITE_ORIGINS ? env.SITE_ORIGINS.split(",") : SITE_ORIGINS).map((o) => o.trim());
@@ -25,6 +30,20 @@ const json = (obj, status, headers) => new Response(JSON.stringify(obj), {
 });
 
 const clean = (v) => String(v ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, MAX_FIELD);
+
+// Vai pieteikums izskatās pēc spama: zināms domēns vai tipiskas krāpšanas frāzes.
+export function isSpamLead(body) {
+  const text = [body?.message, body?.website, body?.contact, body?.email, body?.phone, body?.name]
+    .map((v) => String(v ?? "")).join("\n").toLowerCase();
+  if (SPAM_DOMAINS.some((d) => text.includes(d))) return true;
+  return SPAM_PHRASES.some((re) => re.test(text));
+}
+
+// Kontakta atslēga dublikātu pārbaudei (e-pasts, vai tālrunis, vai kontakts).
+export function contactKey(body) {
+  const c = String(body?.email || body?.contact || body?.phone || "").trim().toLowerCase().slice(0, 200);
+  return c ? `lead-contact:${c}` : null;
+}
 
 // Sagatavo ierakstu no formas datiem. Atgriež null, ja dati nav derīgi.
 export function buildLead(body) {
@@ -75,18 +94,30 @@ export async function handleLead(request, env, store, ctx) {
 
   const sid = crypto.randomUUID().replace(/-/g, "");
   const now = Date.now();
+  const spam = isSpamLead(body);
+  // Dublikāts: tas pats kontakts jau pieteicies pēdējās 24 stundās
+  const ck = contactKey(body);
+  const duplicate = Boolean(ck && (await store.get(ck)));
+  if (ck && !spam) await store.put(ck, String(now), { expirationTtl: DUP_TTL });
+
   const rec = {
     channel: "form", sid, lang: clean(body.lang || ""), page: clean(body.page || origin),
     started: now, updated: now, msgs: [{ r: "user", t: lead.text, ts: now }],
+    ...(spam ? { spam: true } : {}), ...(duplicate ? { duplicate: true } : {}),
   };
   await store.put(`log:form:${sid}`, JSON.stringify(rec), {
     expirationTtl: LEAD_TTL,
     metadata: {
       channel: "form", lang: rec.lang, started: now, updated: now, n: 1,
-      preview: lead.summary.slice(0, 120),
+      preview: (spam ? "[SPAMS] " : duplicate ? "[atkārtots] " : "") + lead.summary.slice(0, 120),
     },
   });
-  if (lead.type === "audit") {
+
+  // Spams: tikai saglabājam sarakstā, bez demo, audita un paziņojuma (neizmaksā API naudu).
+  if (spam) return json({ ok: true }, 200, c.headers);
+
+  // Atkārtots pieteikums: saglabājam, bet neveidojam jaunu demo vai auditu.
+  if (!duplicate && lead.type === "audit") {
     // Audits tiek sagatavots ar cron (ik minūti); Kristīne to apstiprina /admin
     try {
       await enqueueAudit(store, sid, {
@@ -95,14 +126,14 @@ export async function handleLead(request, env, store, ctx) {
       }, new URL(request.url).origin);
     } catch (e) { console.error("audit enqueue", e); }
   }
-  if (lead.type === "demo") {
-    // Demo melnraksts top sagatavots fonā; klients saņem atbildi uzreiz
-    const job = startDemo(env, store, sid, {
-      lang: clean(body.lang || ""), message: clean(body.message), website: clean(body.website),
-    }, new URL(request.url).origin);
-    if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job;
+  if (!duplicate && lead.type === "demo") {
+    // Demo NETIEK ģenerēts automātiski (katrs ģenerējums maksā). Kristīne to sāk /admin ar pogu.
+    await store.put(demoKey(sid), JSON.stringify({
+      status: "queued", created: now, lang: clean(body.lang || ""),
+      message: clean(body.message), website: clean(body.website),
+    }), { expirationTtl: LEAD_TTL });
   }
-  try { await notifyTelegram(env, `📩 ${lead.summary}\n\n${lead.text.slice(0, 1000)}`); } catch { /* nav kritiski */ }
+  try { await notifyTelegram(env, `📩 ${lead.summary}${duplicate ? " (atkārtots)" : ""}\n\n${lead.text.slice(0, 1000)}`); } catch { /* nav kritiski */ }
 
   return json({ ok: true }, 200, c.headers);
 }

@@ -112,6 +112,14 @@ export async function approveDemo(store, env, sid, origin) {
   return Response.redirect(`${origin}/admin/s/form/${sid}`, 303);
 }
 
+// Admin: sāk demo ģenerēšanu pieteikumam, kas gaida (status "queued"). Automātiski nekas netiek ģenerēts.
+export async function generateQueuedDemo(store, env, sid, origin) {
+  const d = await readDemo(store, sid);
+  if (!d || d.status !== "queued") return new Response("Nav gaidoša demo", { status: 404 });
+  await startDemo(env, store, sid, { lang: d.lang, message: d.message, website: d.website }, origin);
+  return Response.redirect(`${origin}/admin/s/form/${sid}`, 303);
+}
+
 // Publiskā saite: rāda tikai apstiprinātu demo.
 export async function servePublicDemo(request, store, sid) {
   const d = await readDemo(store, sid);
