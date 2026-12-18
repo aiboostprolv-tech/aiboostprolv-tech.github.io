@@ -2049,8 +2049,8 @@ Array.prototype.forEach.call(document.querySelectorAll(".lang-btn"), function(bt
 <script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
 <style id="pogas-augstak">/* Telefonā WhatsApp un Jautā AI paceltas augstāk, lai balss logs (apakšā) nepārklātu tās */
 @media (max-width: 768px) {
-  #wa-btn { bottom: 260px !important; }
-  #chat-btn { bottom: 260px !important; }
+  #wa-btn { bottom: 260px !important; z-index: 1000 !important; }
+  #chat-btn { bottom: 260px !important; z-index: 1000 !important; }
   #chat-window { bottom: 330px !important; max-height: calc(100vh - 360px) !important; }
   #chat-teaser { bottom: 330px !important; }
 }
