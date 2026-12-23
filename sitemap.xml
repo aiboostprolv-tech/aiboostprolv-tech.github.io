@@ -429,5 +429,17 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://aiboostpro.lv/demo.html"/>
   </url>
 
+  <url>
+    <loc>https://aiboostpro.lv/privacy.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://aiboostpro.lv/terms.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
 </urlset>
 
